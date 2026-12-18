@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fortune Paw Duel — a lucky card duel</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main id="table" aria-label="Fortune Paw Duel card table">
+  <header id="topbar">
+    <div class="brand"><span class="brand-paw">🐾</span> FORTUNE PAW <em>DUEL</em></div>
+    <div id="turn-banner">Your turn · Round 1</div>
+    <div class="top-actions">
+      <button id="help-btn" type="button">? How to play</button>
+      <button id="sound-btn" type="button">♪ Sound on</button>
+      <button id="restart-btn" type="button">↻ Restart</button>
+    </div>
+  </header>
+
+  <section id="opponent-zone" aria-label="Opponent">
+    <div class="fighter-card rival">
+      <div class="portrait rival-portrait" aria-hidden="true">🦉</div>
+      <div class="fighter-meta">
+        <div class="fighter-name">Madame Hoot <span id="difficulty-label">· Lucky</span></div>
+        <div class="hp-row"><span class="hp-heart">♥</span><div class="hp-bar"><div id="opp-hp-fill"></div></div><strong id="opp-hp">30 / 30</strong></div>
+        <div class="stat-row"><span id="opp-shield" class="shield-chip">🛡 0</span><span id="opp-deck" class="deck-chip">Deck 19</span><span id="opp-energy" class="energy-chip">◆◆◆</span></div>
+      </div>
+    </div>
+    <div class="hand-label rival-label">RIVAL'S OPEN HAND — read it, counter it</div>
+    <div id="opp-hand" class="hand opp-hand"></div>
+  </section>
+
+  <section id="arena" aria-label="Duel arena">
+    <div id="mascot" aria-hidden="true">
+      <svg viewBox="0 0 120 110" role="img" aria-label="Zhaocai, a chocolate Labrador mascot">
+        <ellipse cx="60" cy="96" rx="34" ry="10" fill="rgba(0,0,0,.25)"/>
+        <path d="M28 38 Q14 70 30 84 Q44 76 42 44 Z" fill="#4a2a18"/>
+        <path d="M92 38 Q106 70 90 84 Q76 76 78 44 Z" fill="#4a2a18"/>
+        <circle cx="60" cy="54" r="34" fill="#6b3d20"/>
+        <ellipse cx="60" cy="68" rx="19" ry="14" fill="#8a5a33"/>
+        <ellipse cx="60" cy="60" rx="8" ry="6" fill="#241207"/>
+        <path d="M60 66 Q60 74 50 75 M60 66 Q60 74 70 75" stroke="#241207" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <circle cx="46" cy="48" r="5" fill="#160a03"/><circle cx="74" cy="48" r="5" fill="#160a03"/>
+        <circle cx="48" cy="46" r="1.8" fill="#fff"/><circle cx="76" cy="46" r="1.8" fill="#fff"/>
+        <circle cx="38" cy="62" r="6" fill="#e88" opacity=".55"/><circle cx="82" cy="62" r="6" fill="#e88" opacity=".55"/>
+        <path d="M34 84 Q60 96 86 84 L86 92 Q60 104 34 92 Z" fill="#b3232a"/>
+        <circle cx="60" cy="96" r="8" fill="#f6c945" stroke="#a8740a" stroke-width="2"/>
+        <circle cx="60" cy="98" r="2" fill="#7a5205"/>
+      </svg>
+      <div class="mascot-name">Zhaocai cheers for you!</div>
+    </div>
+    <div id="center-play">
+      <div id="last-played" class="last-played">Play a card, chain its suit, break 30 ♥</div>
+      <div id="chain-meter" aria-label="Suit chain">CHAIN <span id="chain-pips">○ ○ ○</span> <strong id="chain-text">same suit next = +2 power</strong></div>
+      <div id="floaters" aria-hidden="true"></div>
+    </div>
+    <ol id="battle-log" aria-label="Battle log"></ol>
+  </section>
+
+  <section id="player-zone" aria-label="Your hand">
+    <div class="fighter-card player">
+      <div class="portrait player-portrait" aria-hidden="true">🐾</div>
+      <div class="fighter-meta">
+        <div class="fighter-name">You</div>
+        <div class="hp-row"><span class="hp-heart">♥</span><div class="hp-bar"><div id="player-hp-fill"></div></div><strong id="player-hp">30 / 30</strong></div>
+        <div class="stat-row"><span id="player-shield" class="shield-chip">🛡 0</span><span id="player-deck" class="deck-chip">Deck 19</span></div>
+      </div>
+      <div id="energy-orbs" aria-label="Energy"></div>
+    </div>
+    <div id="player-hand" class="hand player-hand"></div>
+    <div id="controls">
+      <button id="discard-btn" type="button">Discard selected → +1 ◆ <kbd>D</kbd></button>
+      <button id="end-turn-btn" type="button">End turn <kbd>E</kbd></button>
+      <div class="hint">Click a card or press <kbd>1</kbd>–<kbd>8</kbd>, then <kbd>Enter</kbd></div>
+    </div>
+  </section>
+
+  <div id="title-screen" class="overlay">
+    <div class="title-card">
+      <div class="title-kicker">AN OPEN-HAND CARD DUEL</div>
+      <h1>FORTUNE<br>PAW <span>DUEL</span></h1>
+      <p class="title-sub">You can see Madame Hoot's whole hand.<br>Chain matching suits, spend your lanterns wisely,<br>and bring her from <strong>30 ♥</strong> to zero.</p>
+      <div class="title-suits" aria-hidden="true">
+        <span class="suit-coin">◉ Coin</span><span class="suit-wave">≈ Wave</span><span class="suit-leaf">❧ Leaf</span><span class="suit-star">★ Star</span>
+      </div>
+      <div class="difficulty-row" role="group" aria-label="Difficulty">
+        <button type="button" data-difficulty="puppy">🐶 Puppy</button>
+        <button type="button" data-difficulty="lucky" class="chosen">🍀 Lucky</button>
+        <button type="button" data-difficulty="tycoon">👑 Tycoon</button>
+      </div>
+      <button id="start-btn" type="button">▶ Start the duel</button>
+      <p class="title-keys">Mouse or keys <kbd>1</kbd>–<kbd>8</kbd> + <kbd>Enter</kbd> · <kbd>E</kbd> end turn · <kbd>D</kbd> discard for energy</p>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="end-card">
+      <div id="end-emoji">🏆</div>
+      <h2 id="end-title">VICTORY!</h2>
+      <p id="end-text">Madame Hoot tips her hat. The coins are yours.</p>
+      <div id="end-stats"></div>
+      <button id="again-btn" type="button">↻ Play again</button>
+    </div>
+  </div>
+
+  <div id="help-screen" class="overlay hidden">
+    <div class="help-card">
+      <h2>How to play</h2>
+      <ul>
+        <li><strong>Goal:</strong> drop Madame Hoot to 0 ♥ before she drops you.</li>
+        <li><strong>Open hand:</strong> her cards are face-up. If she holds big attacks, shield or heal first.</li>
+        <li><strong>Lanterns ◆</strong> pay card costs and refill each round (3, then +1 up to 6).</li>
+        <li><strong>Suit chain:</strong> play the same suit twice in a row for +2 power on damage, shield or healing.</li>
+        <li><strong>Discard:</strong> once per turn, discard a card for +1 ◆ — perfect for an expensive finisher.</li>
+        <li><strong>Shield 🛡</strong> soaks damage, then halves at the start of your next turn. Piercing cards ignore it.</li>
+      </ul>
+      <button id="help-close-btn" type="button">Back to the duel</button>
+    </div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</main>
+<script src="./src/card-catalog.js"></script>
+<script src="./src/duel-engine.js"></script>
+<script src="./src/opponent-ai.js"></script>
+<script src="./src/sound.js"></script>
+<script src="./src/table-render.js"></script>
+<script src="./src/main.js"></script>
+</body>
+</html>
